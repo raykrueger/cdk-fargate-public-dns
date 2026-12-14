@@ -4,6 +4,8 @@
 
 ### PublicIPSupport <a name="PublicIPSupport" id="@raykrueger/cdk-fargate-public-dns.PublicIPSupport"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
 #### Initializers <a name="Initializers" id="@raykrueger/cdk-fargate-public-dns.PublicIPSupport.Initializer"></a>
 
 ```typescript
