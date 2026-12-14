@@ -2299,9 +2299,9 @@ fast-xml-parser@^5.12.1:
     xml-naming "^0.3.0"
 
 fastq@^1.6.0:
-  version "1.20.3"
-  resolved "https://registry.yarnpkg.com/fastq/-/fastq-1.20.3.tgz#7ab8731e647b56abcfeee997dae333ca3ee1d04d"
-  integrity sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==
+  version "1.20.4"
+  resolved "https://registry.yarnpkg.com/fastq/-/fastq-1.20.4.tgz#48412528fd60c9b4778977bf8daa1cb47bd9425d"
+  integrity sha512-DXbnWySn3mzP/SvO+hubRjbxbZceY0uO8HHbLhUTdLBzu1nUKaWUxLVnT+5jj8ehJ/SH/xpNKYFO4yE9YD5GSA==
   dependencies:
     reusify "^1.0.4"
 
@@ -4157,10 +4157,10 @@ pretty-format@^27.0.0, pretty-format@^27.5.1:
     ansi-styles "^5.0.0"
     react-is "^17.0.1"
 
-projen@^0.105.34:
-  version "0.105.34"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.34.tgz#e5b590116e6dd230d245261250258fce09f2f6a2"
-  integrity sha512-4A7ty/CsqR5h5mvjuXf41fIXW76P6Sa+292NqKaE1rrmGxCanWtvgK4+YQ47/ZSw2iLGshqldWi6aHSlWphQTQ==
+projen@^0.105.35:
+  version "0.105.35"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.35.tgz#29fc8772af644ab9225b67cdd5834ad7dd3e5503"
+  integrity sha512-QsxpEkJdWI9f+bzhiZP09PXlHvk8CtUZxER/PtX5Xduhx/B/raGr1Nl3XPUl+IW6cD/67HjLYYgJx+WEaeNoVQ==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"
