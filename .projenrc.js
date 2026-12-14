@@ -11,6 +11,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   releaseToNpm: true,
   npmAccess: NpmAccess.PUBLIC,
   npmTrustedPublishing: true,
+  githubOptions: {
+    mergify: false,
+  },
   minNodeVersion: '24.0.0',
   catalog: {
     announce: false,
