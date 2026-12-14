@@ -22,7 +22,7 @@ new PublicIPSupport(stack, 'PublicIPSupport', {
     service,
     dnsConfig: {
         domainName: 'www.example.com',
-        hostzedZone: 'Z0000000000000000000X',
+        hostedZone: 'Z0000000000000000000X',
     },
 })
 ```
@@ -39,7 +39,7 @@ new PublicIPSupport(stack, 'PublicIPSupport', {
     service,
     dnsConfig: {
         domainName: 'www.example.com',
-        hostzedZone: 'Z0000000000000000000X',
+        hostedZone: 'Z0000000000000000000X',
         assumedRole: 'arn:aws:iam::<the_other_account_id>:role/<the_role_name_to_assume>'
     },
 })
