@@ -1,0 +1,89 @@
+name: auto-merge-upgrade
+
+# Automatically merges the daily dependency upgrade PR
+# (github-actions/upgrade-main) once all required checks are
+# green. The upgrade PR is created with PROJEN_GITHUB_TOKEN (the repo
+# owner's PAT), so the owner can never approve it (GitHub blocks
+# self-approval) and it would otherwise sit green-but-unmerged forever.
+#
+# Uses workflow_run (not check_run): GitHub does not deliver check_run
+# events for check suites created by GitHub Actions itself.
+#
+# Required checks mirror the branch protection on main:
+# build, package-js, Validate PR title. A missing check counts as
+# not-green so we skip rather than attempt a merge that protection
+# would reject.
+#
+# Escape hatch: label the PR with `do-not-merge` to stop the auto-merge.
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upgrade PR if all required checks are green
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: 'github-actions/upgrade-main',
+              state: 'open',
+            });
+            if (prs.length === 0) return;
+            const pr = prs[0];
+            // Upgrade PRs are created with PROJEN_GITHUB_TOKEN (a user token), so
+            // pr.user is the repo owner, not github-actions[bot].
+            if (pr.user?.login !== 'raykrueger') {
+              core.info(`PR #${pr.number} not created by raykrueger, skipping`);
+              return;
+            }
+            if (pr.title !== 'chore(deps): upgrade dependencies') {
+              core.info(`PR #${pr.number} title not the upgrade title, skipping`);
+              return;
+            }
+            const hasDoNotMerge = (pr.labels ?? []).some(l => l.name === 'do-not-merge');
+            if (hasDoNotMerge) {
+              core.info('do-not-merge label present, skipping auto-merge');
+              return;
+            }
+            const { data: checkData } = await github.rest.checks.listForRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: pr.head.sha,
+              per_page: 100,
+            });
+            const requiredNames = ['build', 'package-js', 'Validate PR title'];
+            const byName = new Map(checkData.check_runs.map(c => [c.name, c]));
+            const problems = [];
+            for (const name of requiredNames) {
+              const check = byName.get(name);
+              if (!check) {
+                problems.push(`${name}=missing`);
+              } else if (check.status !== 'completed' || !['success', 'skipped', 'neutral'].includes(check.conclusion)) {
+                problems.push(`${name}=${check.status}/${check.conclusion}`);
+              }
+            }
+            if (problems.length > 0) {
+              core.info(`Required checks not green yet: ${problems.join(', ')}`);
+              return;
+            }
+            // merge (not squash) keeps the bot's DCO sign-offs, matching how
+            // upgrade PRs #37/#39/#41 were merged on this repo.
+            await github.rest.pulls.merge({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              merge_method: 'merge',
+            });
+            core.info(`Auto-merged #${pr.number}`);
