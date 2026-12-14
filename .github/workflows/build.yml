@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24.0.0
+          node-version: 24.x
           package-manager-cache: false
       - name: Install dependencies
         run: yarn install --check-files
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24.0.0
+          node-version: 24.x
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
