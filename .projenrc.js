@@ -3,7 +3,8 @@ const { NpmAccess } = require('projen/lib/javascript');
 const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Ray Krueger',
   authorAddress: 'raykrueger@gmail.com',
-  cdkVersion: '2.250.0',
+  cdkVersion: '2.280.0',
+  constructsVersion: '10.8.1',
   defaultReleaseBranch: 'main',
   name: '@raykrueger/cdk-fargate-public-dns',
   repositoryUrl: 'https://github.com/raykrueger/cdk-fargate-public-dns.git',
@@ -25,7 +26,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   // deps: [],                /* Runtime dependencies of this module. */
   // description: undefined,  /* The description is just a string that helps people understand the purpose of the package. */
   devDeps: [
-    '@types/prettier@2.6.0',
+    '@types/prettier@2.7.3',
   ], /* Build dependencies for this module. */
   // packageName: undefined,  /* The "name" in package.json. */
 });
