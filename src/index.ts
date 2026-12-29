@@ -10,6 +10,12 @@ import { Construct } from 'constructs';
 
 export interface Route53DomainProps {
   readonly assumedRole?: string;
+  /**
+   * Also publish globally routable IPv6 addresses from the task ENI in an AAAA record.
+   *
+   * @default false
+   */
+  readonly enableIpv6?: boolean;
   readonly hostedZone: string;
   readonly domainName: string;
 }
@@ -48,6 +54,9 @@ export class PublicIPSupport extends Construct {
     if (dnsConfig) {
       func.addEnvironment('DNS_HOSTED_ZONE', dnsConfig.hostedZone);
       func.addEnvironment('DNS_DOMAIN', dnsConfig.domainName);
+      if (dnsConfig.enableIpv6) {
+        func.addEnvironment('DNS_ENABLE_IPV6', 'true');
+      }
 
       /**
        * If we are assuming a role, we just need those permissions.

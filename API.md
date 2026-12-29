@@ -219,6 +219,7 @@ const route53DomainProps: Route53DomainProps = { ... }
 | <code><a href="#@raykrueger/cdk-fargate-public-dns.Route53DomainProps.property.domainName">domainName</a></code> | <code>string</code> | *No description.* |
 | <code><a href="#@raykrueger/cdk-fargate-public-dns.Route53DomainProps.property.hostedZone">hostedZone</a></code> | <code>string</code> | *No description.* |
 | <code><a href="#@raykrueger/cdk-fargate-public-dns.Route53DomainProps.property.assumedRole">assumedRole</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@raykrueger/cdk-fargate-public-dns.Route53DomainProps.property.enableIpv6">enableIpv6</a></code> | <code>boolean</code> | Also publish globally routable IPv6 addresses from the task ENI in an AAAA record. |
 
 ---
 
@@ -249,6 +250,19 @@ public readonly assumedRole: string;
 ```
 
 - *Type:* string
+
+---
+
+##### `enableIpv6`<sup>Optional</sup> <a name="enableIpv6" id="@raykrueger/cdk-fargate-public-dns.Route53DomainProps.property.enableIpv6"></a>
+
+```typescript
+public readonly enableIpv6: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Also publish globally routable IPv6 addresses from the task ENI in an AAAA record.
 
 ---
 
