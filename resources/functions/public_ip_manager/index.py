@@ -1,9 +1,12 @@
 import os
+from ipaddress import IPv6Address
+
 import boto3
 
 assumed_role = os.environ.get("DNS_ASSUMED_ROLE")
 hosted_zone = os.environ.get("DNS_HOSTED_ZONE")
 domain_name = os.environ.get("DNS_DOMAIN")
+enable_ipv6 = os.environ.get("DNS_ENABLE_IPV6") == "true"
 
 if not domain_name:
     raise Exception("DNS_DOMAIN environment variable must be set")
@@ -22,7 +25,19 @@ def find_eni_id(event):
     raise Exception("Unable to locate attached ENI")
 
 
-def update_dns(public_ip, hosted_zone, domain_name, assumed_role=None):
+def record_change(record_type, addresses):
+    return {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+            "Name": domain_name,
+            "Type": record_type,
+            "TTL": 300,
+            "ResourceRecords": [{"Value": address} for address in addresses],
+        },
+    }
+
+
+def update_dns(changes, hosted_zone, assumed_role=None):
 
     r53 = boto3.client("route53")
 
@@ -43,19 +58,7 @@ def update_dns(public_ip, hosted_zone, domain_name, assumed_role=None):
 
     r53.change_resource_record_sets(
         HostedZoneId=hosted_zone,
-        ChangeBatch={
-            "Changes": [
-                {
-                    "Action": "UPSERT",
-                    "ResourceRecordSet": {
-                        "Name": domain_name,
-                        "Type": "A",
-                        "TTL": 300,
-                        "ResourceRecords": [{"Value": public_ip}],
-                    },
-                }
-            ]
-        },
+        ChangeBatch={"Changes": changes},
     )
 
 
@@ -65,8 +68,24 @@ def handler(event, context):
 
     ec2 = boto3.resource("ec2")
     eni = ec2.NetworkInterface(eni_id)
-    public_id = eni.association_attribute["PublicIp"]
 
-    update_dns(public_id, hosted_zone, domain_name, assumed_role)
+    changes = []
+    public_ip = (eni.association_attribute or {}).get("PublicIp")
+    if public_ip:
+        changes.append(record_change("A", [public_ip]))
+
+    if enable_ipv6:
+        addresses = [
+            entry["Ipv6Address"]
+            for entry in eni.ipv6_addresses or []
+            if entry.get("Ipv6Address") and IPv6Address(entry["Ipv6Address"]).is_global
+        ]
+        if addresses:
+            changes.append(record_change("AAAA", addresses))
+
+    if not changes:
+        raise ValueError(f"No public address available for DNS updates on ENI {eni_id}")
+
+    update_dns(changes, hosted_zone, assumed_role)
 
     return True

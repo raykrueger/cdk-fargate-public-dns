@@ -3,7 +3,7 @@ import { Match, Template } from 'aws-cdk-lib/assertions';
 import { Cluster, FargateService, TaskDefinition, Compatibility, ContainerImage } from 'aws-cdk-lib/aws-ecs';
 import { PublicIPSupport } from '../src';
 
-function buildStack(props?: { assumedRole?: string }): cdk.Stack {
+function buildStack(props?: { assumedRole?: string; enableIpv6?: boolean }): cdk.Stack {
   const app = new cdk.App();
   const stack = new cdk.Stack(app, 'Test');
 
@@ -32,6 +32,7 @@ function buildStack(props?: { assumedRole?: string }): cdk.Stack {
       domainName: 'www.example.com',
       hostedZone: 'ZONEID',
       assumedRole: props?.assumedRole,
+      enableIpv6: props?.enableIpv6,
     },
   });
 
@@ -73,6 +74,20 @@ describe('PublicIPSupport', () => {
           DNS_HOSTED_ZONE: 'ZONEID',
           DNS_DOMAIN: 'www.example.com',
           DNS_ASSUMED_ROLE: Match.absent(),
+          DNS_ENABLE_IPV6: Match.absent(),
+        },
+      },
+    });
+  });
+
+  test('Can enable AAAA updates when assuming a role', () => {
+    const template = Template.fromStack(buildStack({ assumedRole: 'THE ROLE', enableIpv6: true }));
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Handler: 'index.handler',
+      Environment: {
+        Variables: {
+          DNS_ENABLE_IPV6: 'true',
+          DNS_ASSUMED_ROLE: 'THE ROLE',
         },
       },
     });

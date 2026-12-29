@@ -313,6 +313,15 @@
         }
       ]
     },
+    "test:lambda": {
+      "name": "test:lambda",
+      "description": "Run the Lambda unit and Boto3 Stubber tests without AWS credentials",
+      "steps": [
+        {
+          "exec": "python3 -B -m unittest discover -s test -v"
+        }
+      ]
+    },
     "test:watch": {
       "name": "test:watch",
       "description": "Run jest in watch mode",

@@ -27,6 +27,35 @@ new PublicIPSupport(stack, 'PublicIPSupport', {
 })
 ```
 
+## IPv6
+
+By default, the construct only updates the `A` record. To also publish an
+`AAAA` record for the task's IPv6 addresses, set `enableIpv6: true` in
+`dnsConfig`. Enable this when the addresses should be published and are
+reachable by your clients.
+
+```javascript
+new PublicIPSupport(stack, 'PublicIPSupport', {
+    cluster,
+    service,
+    dnsConfig: {
+        domainName: 'www.example.com',
+        hostedZone: 'Z0000000000000000000X',
+        enableIpv6: true,
+    },
+})
+```
+
+The Lambda puts the task's global IPv6 addresses in a single `AAAA` record.
+It excludes unique local addresses, but cannot detect private use of global
+addresses or check network routes. If a public IPv4 address is also available,
+it updates both records in one Route 53 request. IPv6-only tasks can update
+the `AAAA` record without a public IPv4 address.
+
+If a task lacks an address for either record type, the Lambda leaves that
+record untouched. When changing address families, remove obsolete records
+separately.
+
 ## Usage in Another Account
 
 If the hosted zone you want to update is in a different AWS acccount, this
@@ -71,6 +100,14 @@ This CDK Construct deploys an AWS Lambda and an Amazon EventBridge rule. The
 rule is defined to look for the `lastStatus` and `desiredStatus` attributes to
 be 'RUNNING' of an `ECS Task State Change` event. It is also specifically tied
 to the Service and Cluster passed into the constructor.
+
+## Testing the Lambda
+
+In a Python virtual environment, run `python3 -m pip install -r test/requirements.txt`,
+then `npx projen test:lambda`. The tests include IPv4-only, IPv6-only and
+dual-stack ENIs. Botocore Stubber checks the EC2 and Route 53 requests
+locally without AWS credentials. The pull request build runs these tests
+before building the CDK library.
 
 ## I was here
 

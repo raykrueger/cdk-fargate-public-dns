@@ -24,6 +24,7 @@
     "pre-compile": "projen pre-compile",
     "release": "projen release",
     "test": "projen test",
+    "test:lambda": "projen test:lambda",
     "test:watch": "projen test:watch",
     "unbump": "projen unbump",
     "upgrade": "projen upgrade",

@@ -27,6 +27,12 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: yarn install --check-files
+      - name: Test the DNS Lambda
+        run: |-
+          python3 -m venv "$RUNNER_TEMP/lambda-tests"
+          source "$RUNNER_TEMP/lambda-tests/bin/activate"
+          python3 -m pip install -r test/requirements.txt
+          npx projen test:lambda
       - name: build
         run: npx projen build
       - name: Find mutations
